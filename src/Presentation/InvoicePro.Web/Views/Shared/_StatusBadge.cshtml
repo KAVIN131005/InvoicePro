@@ -1,0 +1,14 @@
+@model InvoiceStatus
+@{
+    var (css, icon) = Model switch
+    {
+        InvoiceStatus.Paid => ("status-paid", "bi-check-circle-fill"),
+        InvoiceStatus.PartiallyPaid => ("status-partial", "bi-pie-chart-fill"),
+        InvoiceStatus.Overdue => ("status-overdue", "bi-exclamation-triangle-fill"),
+        InvoiceStatus.Issued => ("status-issued", "bi-send-fill"),
+        _ => ("status-draft", "bi-file-earmark")
+    };
+}
+<span class="status-pill @css">
+    <i class="bi @icon"></i>@Model
+</span>

@@ -1,0 +1,54 @@
+# .NET build, publish & NuGet artifacts
+bin/
+obj/
+out/
+publish/
+*.user
+*.suo
+*.cache
+*.dll
+*.exe
+*.pdb
+*.log
+.vs/
+.vscode/
+.idea/
+TestResults/
+coverage/
+*.trx
+*.coverage
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Environment & Secrets (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+*.pfx
+*.key
+
+# Azure Functions local settings
+src/Functions/*/local.settings.json
+
+# SQL Server local data files
+*.mdf
+*.ldf
+*.ndf
+
+# Node / Frontend dependencies
+node_modules/
+dist/
+
+# Python / AI local venvs
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS files
+.DS_Store
+Thumbs.db

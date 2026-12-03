@@ -1,0 +1,68 @@
+@model SettingsViewModel
+@{
+    ViewData["Title"] = UiText.NavSettings;
+}
+
+<h2 class="fw-bold mb-4">@UiText.NavSettings <span class="badge bg-primary fs-6">Business Owner Only</span></h2>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0">
+            <div class="card-header fw-semibold">Business Profile &amp; GST Configuration</div>
+            <form asp-action="UpdateProfile" method="post" class="card-body row g-3">
+                <input type="hidden" asp-for="Id" />
+                <div class="col-md-6">
+                    <label asp-for="BusinessName" class="form-label"></label>
+                    <input asp-for="BusinessName" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Gstin" class="form-label"></label>
+                    <input asp-for="Gstin" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="StateCode" class="form-label"></label>
+                    <input asp-for="StateCode" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="InvoicePrefix" class="form-label"></label>
+                    <input asp-for="InvoicePrefix" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Phone" class="form-label"></label>
+                    <input asp-for="Phone" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Address" class="form-label"></label>
+                    <input asp-for="Address" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">@UiText.BtnSave</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 mb-3">
+            <div class="card-header fw-semibold">Manage Accountants</div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush mb-3">
+                    @foreach (var acc in Model.Accountants)
+                    {
+                        <li class="list-group-item px-0"><i class="bi bi-person-check text-success me-2"></i>@acc</li>
+                    }
+                </ul>
+                <form asp-action="AddAccountant" method="post" class="row g-2">
+                    <div class="col-12"><input name="fullName" class="form-control" placeholder="Full Name" required /></div>
+                    <div class="col-12"><input name="email" type="email" class="form-control" placeholder="Accountant Email" required /></div>
+                    <div class="col-12"><input name="password" type="password" class="form-control" placeholder="Strong Password (e.g., Acc@1234!)" required /></div>
+                    <div class="col-12"><button type="submit" class="btn btn-outline-primary w-100">Add Accountant</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

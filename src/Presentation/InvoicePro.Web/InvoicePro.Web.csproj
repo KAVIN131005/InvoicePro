@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DotNetEnv" Version="3.1.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Monolith\InvoicePro.Application\InvoicePro.Application.csproj" />
+    <ProjectReference Include="..\..\Monolith\InvoicePro.Infrastructure\InvoicePro.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\BuildingBlocks\InvoicePro.Common\InvoicePro.Common.csproj" />
+    <ProjectReference Include="..\..\BuildingBlocks\InvoicePro.Security\InvoicePro.Security.csproj" />
+  </ItemGroup>
+
+</Project>

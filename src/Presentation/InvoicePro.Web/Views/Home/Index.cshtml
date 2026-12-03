@@ -1,0 +1,259 @@
+@using System.Text.Json
+@model DashboardViewModel
+@{
+    ViewData["Title"] = UiText.NavDashboard;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">@UiText.NavDashboard</h2>
+        <p class="text-muted small mb-0">Real-time GST invoicing, collections &amp; receivables overview</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="@RouteNames.Payments" asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-credit-card me-1"></i>@UiText.BtnRecordPayment
+        </a>
+        <a asp-controller="@RouteNames.Invoices" asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>@UiText.BtnCreate Invoice
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium mb-1">Total Revenue</div>
+                    <div class="fs-4 fw-bold">@AppConstants.DefaultCurrencySymbol@Model.TotalRevenue.ToString("N2")</div>
+                </div>
+                <span class="kpi-icon kpi-icon-indigo"><i class="bi bi-graph-up-arrow"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium mb-1">Outstanding Receivables</div>
+                    <div class="fs-4 fw-bold text-warning">@AppConstants.DefaultCurrencySymbol@Model.TotalOutstanding.ToString("N2")</div>
+                </div>
+                <span class="kpi-icon kpi-icon-warning"><i class="bi bi-hourglass-split"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium mb-1">Paid Invoices</div>
+                    <div class="fs-4 fw-bold text-success">@Model.PaidInvoices</div>
+                </div>
+                <span class="kpi-icon kpi-icon-success"><i class="bi bi-check2-circle"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium mb-1">Overdue Invoices</div>
+                    <div class="fs-4 fw-bold text-danger">@Model.OverdueInvoices</div>
+                </div>
+                <span class="kpi-icon kpi-icon-danger"><i class="bi bi-exclamation-octagon"></i></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Monthly Revenue</span>
+                <span class="badge bg-primary-subtle text-primary">INR</span>
+            </div>
+            <div class="card-body">
+                <canvas id="monthlyRevenueChart" height="115"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">Payment Status</div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <canvas id="paymentStatusChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Recent Invoices</span>
+                <a asp-controller="@RouteNames.Invoices" asp-action="Index" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                @if (Model.RecentInvoices.Count == 0)
+                {
+                    <partial name="_EmptyState" model='("bi-file-earmark-plus", "No invoices yet", "Create your first GST invoice to see analytics here.")' />
+                }
+                else
+                {
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Invoice #</th><th>Customer</th><th>Due Date</th><th>Status</th><th class="text-end">Balance</th></tr></thead>
+                        <tbody>
+                        @foreach (var inv in Model.RecentInvoices)
+                        {
+                            <tr>
+                                <td class="fw-semibold"><a asp-controller="@RouteNames.Invoices" asp-action="Details" asp-route-id="@inv.Id" class="text-decoration-none">@inv.InvoiceNumber</a></td>
+                                <td>@inv.CustomerName</td>
+                                <td>@inv.DueDate.ToString("yyyy-MM-dd")</td>
+                                <td><partial name="_StatusBadge" model="inv.Status" /></td>
+                                <td class="text-end fw-semibold">@AppConstants.DefaultCurrencySymbol@inv.BalanceDue.ToString("N2")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5 d-flex flex-column gap-4">
+        <div class="card">
+            <div class="card-header">Top Customers</div>
+            <div class="card-body p-0">
+                @if (Model.TopCustomers.Count == 0)
+                {
+                    <div class="p-4 text-center text-muted small">No customer billing data yet.</div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var tc in Model.TopCustomers)
+                        {
+                            <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-4 py-3">
+                                <div>
+                                    <div class="fw-semibold">@tc.CustomerName</div>
+                                    <div class="small text-muted">Due: @AppConstants.DefaultCurrencySymbol@tc.BalanceDue.ToString("N2")</div>
+                                </div>
+                                <span class="fw-bold text-primary">@AppConstants.DefaultCurrencySymbol@tc.TotalBilled.ToString("N2")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Overdue Summary</span>
+                <a asp-controller="@RouteNames.Reports" asp-action="Ageing" class="small text-decoration-none">Ageing Report</a>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.OverdueSummary.Count == 0)
+                {
+                    <div class="p-4 text-center text-success small"><i class="bi bi-check-circle me-1"></i>No overdue invoices!</div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var ov in Model.OverdueSummary)
+                        {
+                            <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-4 py-3">
+                                <div>
+                                    <div class="fw-semibold">@ov.InvoiceNumber — @ov.CustomerName</div>
+                                    <div class="small text-danger">Due @ov.DueDate.ToString("yyyy-MM-dd")</div>
+                                </div>
+                                <span class="fw-bold text-danger">@AppConstants.DefaultCurrencySymbol@ov.BalanceDue.ToString("N2")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const revCtx = document.getElementById("monthlyRevenueChart");
+        if (revCtx && window.Chart) {
+            const labels = @Html.Raw(JsonSerializer.Serialize(Model.MonthlyLabels));
+            const billed = @Html.Raw(JsonSerializer.Serialize(Model.MonthlyRevenue));
+            const collected = @Html.Raw(JsonSerializer.Serialize(Model.MonthlyCollected));
+
+            const chart2d = revCtx.getContext("2d");
+            const blueGrad = chart2d.createLinearGradient(0, 0, 0, 260);
+            blueGrad.addColorStop(0, "rgba(37, 99, 235, 0.28)");
+            blueGrad.addColorStop(1, "rgba(37, 99, 235, 0.0)");
+
+            const cyanGrad = chart2d.createLinearGradient(0, 0, 0, 260);
+            cyanGrad.addColorStop(0, "rgba(6, 182, 212, 0.24)");
+            cyanGrad.addColorStop(1, "rgba(6, 182, 212, 0.0)");
+
+            new Chart(revCtx, {
+                type: "line",
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: "Invoiced Revenue",
+                            data: billed,
+                            borderColor: "#2563EB",
+                            backgroundColor: blueGrad,
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.42,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: "#2563EB"
+                        },
+                        {
+                            label: "Collected Cashflow",
+                            data: collected,
+                            borderColor: "#06B6D4",
+                            backgroundColor: cyanGrad,
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.42,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: "#06B6D4"
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    interaction: { mode: "index", intersect: false },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: "rgba(148, 163, 184, 0.15)" } },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { position: "top", align: "end" }
+                    }
+                }
+            });
+        }
+
+        const statusCtx = document.getElementById("paymentStatusChart");
+        if (statusCtx && window.Chart) {
+            new Chart(statusCtx, {
+                type: "doughnut",
+                data: {
+                    labels: ["Collected", "Outstanding"],
+                    datasets: [{
+                        data: [@Model.TotalCollected, @Model.TotalOutstanding],
+                        backgroundColor: ["#16A36A", "#F59E0B"],
+                        borderWidth: 0
+                    }]
+                },
+                options: { responsive: true, cutout: "68%", plugins: { legend: { position: "bottom" } } }
+            });
+        }
+    </script>
+}

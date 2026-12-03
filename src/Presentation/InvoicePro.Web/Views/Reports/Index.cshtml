@@ -1,0 +1,45 @@
+@model ReportsViewModel
+@{
+    ViewData["Title"] = UiText.NavReports;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">@UiText.NavReports</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="Ageing" class="btn btn-outline-secondary">@UiText.NavReceivables</a>
+        <a asp-action="ExportLedgerCsv" class="btn btn-primary"><i class="bi bi-download me-1"></i>@UiText.NavExportCsv</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card kpi-card border-0"><div class="card-body"><div class="text-muted small">Total Billed</div><div class="fs-4 fw-bold">@AppConstants.DefaultCurrencySymbol@Model.TotalBilled.ToString("N2")</div></div></div></div>
+    <div class="col-md-4"><div class="card kpi-card border-0"><div class="card-body"><div class="text-muted small">Total Collected</div><div class="fs-4 fw-bold text-success">@AppConstants.DefaultCurrencySymbol@Model.TotalCollected.ToString("N2")</div></div></div></div>
+    <div class="col-md-4"><div class="card kpi-card border-0"><div class="card-body"><div class="text-muted small">Total Outstanding</div><div class="fs-4 fw-bold text-danger">@AppConstants.DefaultCurrencySymbol@Model.TotalOutstanding.ToString("N2")</div></div></div></div>
+</div>
+
+<div class="card border-0 mb-4">
+    <div class="card-header fw-semibold">Invoice Totals Overview</div>
+    <div class="card-body">
+        <canvas id="reportsBarChart" height="100"></canvas>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const barCtx = document.getElementById("reportsBarChart");
+        if (barCtx && window.Chart) {
+            new Chart(barCtx, {
+                type: "bar",
+                data: {
+                    labels: ["Billed", "Collected", "Outstanding"],
+                    datasets: [{
+                        label: "Amount (INR)",
+                        data: [@Model.TotalBilled, @Model.TotalCollected, @Model.TotalOutstanding],
+                        backgroundColor: ["#2563eb", "#16a34a", "#dc2626"]
+                    }]
+                },
+                options: { responsive: true }
+            });
+        }
+    </script>
+}

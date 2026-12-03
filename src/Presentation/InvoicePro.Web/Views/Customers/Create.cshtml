@@ -1,0 +1,54 @@
+@model CustomerFormViewModel
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "Edit Customer" : "Create Customer";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="@(Model.Id.HasValue ? "Edit" : "Create")" method="post" class="card card-body shadow-sm border-0 mt-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    @if (Model.Id.HasValue) { <input type="hidden" asp-for="Id" /> }
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Phone" class="form-label"></label>
+            <input asp-for="Phone" class="form-control" />
+            <span asp-validation-for="Phone" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="StateCode" class="form-label"></label>
+            <input asp-for="StateCode" class="form-control" placeholder="e.g., 29" />
+            <span asp-validation-for="StateCode" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Gstin" class="form-label"></label>
+            <input asp-for="Gstin" class="form-control" placeholder="29ABCDE1234F1Z5" />
+            <span asp-validation-for="Gstin" class="text-danger small"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="BillingAddress" class="form-label"></label>
+            <input asp-for="BillingAddress" class="form-control" />
+            <span asp-validation-for="BillingAddress" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CreditLimit" class="form-label"></label>
+            <input asp-for="CreditLimit" class="form-control" />
+            <span asp-validation-for="CreditLimit" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">@UiText.BtnSave</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">@UiText.BtnCancel</a>
+    </div>
+</form>

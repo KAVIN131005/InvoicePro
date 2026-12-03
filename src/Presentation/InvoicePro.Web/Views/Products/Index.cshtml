@@ -1,0 +1,50 @@
+@model PagedResult<ProductDto>
+@{
+    ViewData["Title"] = UiText.NavProducts;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@UiText.NavProducts</h2>
+    <a asp-action="Create" class="btn btn-primary">@UiText.BtnCreate</a>
+</div>
+
+<div class="mb-3">
+    <input id="productSearch" type="search" class="form-control" placeholder="Search products by SKU, name or HSN..." value="@ViewBag.SearchTerm" />
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>SKU</th><th>Name</th><th>HSN/SAC</th><th class="text-end">Price</th><th>Tax Rates</th><th>Status</th></tr></thead>
+            <tbody id="productTableBody">
+            @foreach (var p in Model.Items)
+            {
+                <tr>
+                    <td>@p.Sku</td>
+                    <td>@p.Name</td>
+                    <td>@p.HsnSacCode</td>
+                    <td class="text-end">@AppConstants.DefaultCurrencySymbol@p.UnitPrice.ToString("N2")</td>
+                    <td>@string.Join(", ", p.TaxRates.Select(t => t.Name))</td>
+                    <td>@(p.IsActive ? "Active" : "Inactive")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="module">
+        import { initLiveSearch } from "/js/modules/search.js";
+        import { APP_CONSTANTS } from "/js/constants/app.constants.js";
+        initLiveSearch("productSearch", "productTableBody", "PRODUCTS_SEARCH", p => `
+            <tr>
+                <td>${p.sku}</td>
+                <td>${p.name}</td>
+                <td>${p.hsnSacCode}</td>
+                <td class="text-end">${APP_CONSTANTS.CURRENCY_SYMBOL}${Number(p.unitPrice).toFixed(2)}</td>
+                <td>${(p.taxRates || []).map(t => t.name).join(", ")}</td>
+                <td>${p.isActive ? "Active" : "Inactive"}</td>
+            </tr>`);
+    </script>
+}

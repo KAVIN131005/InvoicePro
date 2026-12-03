@@ -1,0 +1,57 @@
+@model PagedResult<CustomerDto>
+@{
+    ViewData["Title"] = UiText.NavCustomers;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold mb-0">@UiText.NavCustomers</h2>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>@UiText.BtnCreate</a>
+</div>
+
+<div class="mb-3">
+    <input id="customerSearch" type="search" class="form-control" placeholder="Live AJAX search by name, email or GSTIN..." value="@ViewBag.SearchTerm" />
+</div>
+
+<div class="card border-0">
+    <div class="card-body table-responsive">
+        <table class="table table-hover js-datatable mb-0">
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>GSTIN</th><th>State</th><th class="text-end">Actions</th></tr></thead>
+            <tbody id="customerTableBody">
+            @foreach (var c in Model.Items)
+            {
+                <tr>
+                    <td class="fw-medium">@c.Name</td>
+                    <td>@c.Email</td>
+                    <td>@c.Phone</td>
+                    <td>@(c.Gstin ?? "-")</td>
+                    <td>@c.StateCode</td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        @if (User.IsInRole(RoleNames.BusinessOwner))
+                        {
+                            <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline js-confirm-delete">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">@UiText.BtnDelete</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="module">
+        import { initLiveSearch } from "/js/modules/search.js";
+        initLiveSearch("customerSearch", "customerTableBody", "CUSTOMERS_SEARCH", c => `
+            <tr>
+                <td class="fw-medium">${c.name}</td>
+                <td>${c.email}</td>
+                <td>${c.phone}</td>
+                <td>${c.gstin ?? "-"}</td>
+                <td>${c.stateCode}</td>
+                <td class="text-end"><a href="/Customers/Edit/${c.id}" class="btn btn-sm btn-outline-secondary">Edit</a></td>
+            </tr>`);
+    </script>
+}

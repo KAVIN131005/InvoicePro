@@ -1,0 +1,23 @@
+@model TaxRateFormViewModel
+@{
+    ViewData["Title"] = "Create Tax Rate";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Create" method="post" class="card card-body shadow-sm border-0 mt-3 col-md-6">
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="RatePercentage" class="form-label"></label>
+        <input asp-for="RatePercentage" class="form-control" />
+        <span asp-validation-for="RatePercentage" class="text-danger small"></span>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">@UiText.BtnSave</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">@UiText.BtnCancel</a>
+    </div>
+</form>

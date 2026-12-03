@@ -1,0 +1,16 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? UiText.NavDashboard;
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+}
+<nav aria-label="breadcrumb" class="breadcrumb-bar mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item">
+            <a asp-controller="@RouteNames.Home" asp-action="Index" class="text-decoration-none">@UiText.AppTitle</a>
+        </li>
+        <li class="breadcrumb-item">@controller</li>
+        @if (!string.Equals(action, "Index", StringComparison.OrdinalIgnoreCase))
+        {
+            <li class="breadcrumb-item active" aria-current="page">@action</li>
+        }
+    </ol>
+</nav>

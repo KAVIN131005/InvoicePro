@@ -1,0 +1,34 @@
+@model PagedResult<InvoiceDto>
+@{
+    ViewData["Title"] = UiText.NavInvoices;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@UiText.NavInvoices</h2>
+    <div class="d-flex gap-2">
+        <a asp-controller="@RouteNames.Reports" asp-action="ExportLedgerCsv" class="btn btn-outline-secondary">@UiText.NavExportCsv</a>
+        <a asp-action="Create" class="btn btn-primary">@UiText.BtnCreate</a>
+    </div>
+</div>
+
+<div class="card border-0">
+    <div class="card-body table-responsive">
+        <table class="table table-hover js-datatable mb-0">
+            <thead><tr><th>Invoice #</th><th>Customer</th><th>Issue Date</th><th>Due Date</th><th>Status</th><th class="text-end">Total</th><th class="text-end">Balance</th></tr></thead>
+            <tbody>
+            @foreach (var inv in Model.Items)
+            {
+                <tr>
+                    <td class="fw-semibold"><a asp-action="Details" asp-route-id="@inv.Id" class="text-decoration-none">@inv.InvoiceNumber</a></td>
+                    <td>@inv.CustomerName</td>
+                    <td>@inv.IssueDate.ToString("yyyy-MM-dd")</td>
+                    <td>@inv.DueDate.ToString("yyyy-MM-dd")</td>
+                    <td><partial name="_StatusBadge" model="inv.Status" /></td>
+                    <td class="text-end">@AppConstants.DefaultCurrencySymbol@inv.GrandTotal.ToString("N2")</td>
+                    <td class="text-end fw-semibold">@AppConstants.DefaultCurrencySymbol@inv.BalanceDue.ToString("N2")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

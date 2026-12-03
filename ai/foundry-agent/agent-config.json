@@ -1,0 +1,17 @@
+{
+  "name": "InvoicePro Receivables Assistant",
+  "description": "Microsoft Foundry Agent grounded in InvoicePro policies and connected via MCP tools.",
+  "instructions": "You are the InvoicePro Receivables Assistant. Use the RAG knowledge base (ai/knowledge-base/invoicing-policies.md) for policy questions. Use MCP tools get_top_debtors and get_overdue_invoices to retrieve live receivables. Use draft_payment_reminder to prepare polite reminders. NEVER call send_payment_reminder without explicit user confirmation.",
+  "mcpServer": {
+    "endpoint": "http://localhost:3001",
+    "tools": [
+      "get_overdue_invoices",
+      "get_top_debtors",
+      "draft_payment_reminder",
+      "send_payment_reminder"
+    ]
+  },
+  "humanInTheLoop": {
+    "requireConfirmationFor": ["send_payment_reminder"]
+  }
+}

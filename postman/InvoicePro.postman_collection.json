@@ -1,0 +1,53 @@
+{
+  "info": {
+    "name": "InvoicePro Gateway API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gatewayUrl", "value": "http://localhost:5000" },
+    { "key": "jwtToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Issue JWT (BusinessOwner)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{gatewayUrl}}/api/auth/token",
+        "body": { "mode": "raw", "raw": "{\"email\":\"owner@invoicepro.local\",\"role\":\"BusinessOwner\"}" }
+      }
+    },
+    {
+      "name": "Customers - List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+        "url": "{{gatewayUrl}}/api/customers"
+      }
+    },
+    {
+      "name": "Products - Cached Catalogue",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+        "url": "{{gatewayUrl}}/api/products"
+      }
+    },
+    {
+      "name": "Invoices - Overdue",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+        "url": "{{gatewayUrl}}/api/invoices/overdue"
+      }
+    },
+    {
+      "name": "Invoices - Top Debtors",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+        "url": "{{gatewayUrl}}/api/invoices/top-debtors?limit=10"
+      }
+    }
+  ]
+}

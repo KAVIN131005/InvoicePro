@@ -1,0 +1,67 @@
+@model PaymentsPageViewModel
+@{
+    ViewData["Title"] = UiText.NavPayments;
+}
+
+<h2 class="fw-bold mb-4">@UiText.NavPayments</h2>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0">
+            <div class="card-header fw-semibold">@UiText.BtnRecordPayment</div>
+            <form asp-action="Record" method="post" class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Open Invoice</label>
+                    <select name="NewPayment.InvoiceId" class="form-select js-select2" required>
+                        <option value="">-- Select Invoice --</option>
+                        @foreach (var inv in Model.OpenInvoices)
+                        {
+                            <option value="@inv.Id">@inv.InvoiceNumber — @inv.CustomerName (Due: @AppConstants.DefaultCurrencySymbol@inv.BalanceDue.ToString("N2"))</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Amount</label>
+                    <input name="NewPayment.Amount" type="number" step="0.01" min="0.01" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Method</label>
+                    <select name="NewPayment.PaymentMethod" class="form-select" asp-items="Html.GetEnumSelectList<PaymentMethod>()"></select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Payment Date</label>
+                    <input name="NewPayment.PaymentDate" type="text" class="form-control js-datepicker" value="@DateTime.UtcNow.ToString("yyyy-MM-dd")" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Reference #</label>
+                    <input name="NewPayment.ReferenceNumber" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-success w-100">@UiText.BtnRecordPayment</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0">
+            <div class="card-header fw-semibold">Payment History</div>
+            <div class="card-body table-responsive">
+                <table class="table table-hover js-datatable mb-0">
+                    <thead><tr><th>Payment #</th><th>Invoice #</th><th>Customer</th><th>Date</th><th>Method</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>
+                    @foreach (var p in Model.Payments)
+                    {
+                        <tr>
+                            <td>@p.PaymentNumber</td>
+                            <td><a asp-controller="@RouteNames.Invoices" asp-action="Details" asp-route-id="@p.InvoiceId">@(p.InvoiceNumber ?? "-")</a></td>
+                            <td>@(p.CustomerName ?? "-")</td>
+                            <td>@p.PaymentDate.ToString("yyyy-MM-dd")</td>
+                            <td><span class="badge bg-info-subtle text-info">@p.PaymentMethod</span></td>
+                            <td class="text-end fw-semibold text-success">@AppConstants.DefaultCurrencySymbol@p.Amount.ToString("N2")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,10 @@
+{
+  "name": "invoicepro-mcp-server",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MCP Server exposing InvoicePro REST endpoints to Microsoft Foundry Agent",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

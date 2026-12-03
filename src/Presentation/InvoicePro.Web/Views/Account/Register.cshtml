@@ -1,0 +1,63 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = UiText.NavRegister;
+}
+
+<div class="row justify-content-center mt-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h3 class="fw-bold mb-1">Customer @UiText.NavRegister</h3>
+                <p class="text-muted small mb-4">Create your InvoicePro Customer Portal account</p>
+
+                <form asp-action="Register" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="FullName" class="form-label"></label>
+                            <input asp-for="FullName" class="form-control" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label"></label>
+                            <input asp-for="Phone" class="form-control" />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="StateCode" class="form-label"></label>
+                            <input asp-for="StateCode" class="form-control" />
+                            <span asp-validation-for="StateCode" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="BillingAddress" class="form-label"></label>
+                            <input asp-for="BillingAddress" class="form-control" />
+                            <span asp-validation-for="BillingAddress" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-label"></label>
+                            <input asp-for="Password" class="form-control" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ConfirmPassword" class="form-label"></label>
+                            <input asp-for="ConfirmPassword" class="form-control" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-4 py-2 fw-semibold">@UiText.NavRegister</button>
+                </form>
+
+                <div class="text-center small mt-3">
+                    Already have an account? <a asp-action="Login" class="fw-semibold text-decoration-none">@UiText.NavLogin</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

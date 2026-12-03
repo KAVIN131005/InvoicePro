@@ -1,0 +1,54 @@
+@model ProductFormViewModel
+@{
+    ViewData["Title"] = "Create Product";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Create" method="post" class="card card-body shadow-sm border-0 mt-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="Sku" class="form-label"></label>
+            <input asp-for="Sku" class="form-control" />
+            <span asp-validation-for="Sku" class="text-danger small"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="HsnSacCode" class="form-label"></label>
+            <input asp-for="HsnSacCode" class="form-control" />
+            <span asp-validation-for="HsnSacCode" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="UnitPrice" class="form-label"></label>
+            <input asp-for="UnitPrice" class="form-control" />
+            <span asp-validation-for="UnitPrice" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <div class="form-check">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label">Active</label>
+            </div>
+        </div>
+        <div class="col-12">
+            <label asp-for="SelectedTaxRateIds" class="form-label"></label>
+            <div class="d-flex flex-wrap gap-3">
+                @foreach (var rate in Model.AvailableTaxRates)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="SelectedTaxRateIds" value="@rate.Id" id="tax_@rate.Id" />
+                        <label class="form-check-label" for="tax_@rate.Id">@rate.Name (@rate.RatePercentage%)</label>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">@UiText.BtnSave</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">@UiText.BtnCancel</a>
+    </div>
+</form>
