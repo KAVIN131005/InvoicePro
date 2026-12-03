@@ -3,16 +3,21 @@
     ViewData["Title"] = UiText.NavPortal;
 }
 
-<h2 class="fw-bold mb-1">@UiText.NavPortal</h2>
-<p class="text-muted mb-4">Welcome, @(Model.Customer?.Name ?? User.Identity?.Name)</p>
-
-<div class="row g-3 mb-4">
-    <div class="col-md-4"><div class="card kpi-card border-0"><div class="card-body"><div class="text-muted small">Total Billed</div><div class="fs-4 fw-bold">@AppConstants.DefaultCurrencySymbol@Model.TotalBilled.ToString("N2")</div></div></div></div>
-    <div class="col-md-4"><div class="card kpi-card border-0"><div class="card-body"><div class="text-muted small">Total Paid</div><div class="fs-4 fw-bold text-success">@AppConstants.DefaultCurrencySymbol@Model.TotalPaid.ToString("N2")</div></div></div></div>
-    <div class="col-md-4"><div class="card kpi-card border-0"><div class="card-body"><div class="text-muted small">Outstanding Balance</div><div class="fs-4 fw-bold text-danger">@AppConstants.DefaultCurrencySymbol@Model.OutstandingBalance.ToString("N2")</div></div></div></div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Welcome, @(Model.Customer?.Name ?? User.Identity?.Name)</h2>
+        <p class="text-muted small mb-0">Your personal GST invoices, due dates &amp; payment history</p>
+    </div>
 </div>
 
-<div class="card border-0">
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3"><div class="card kpi-card h-100"><div class="card-body"><div class="text-muted small">Total Invoices</div><div class="fs-4 fw-bold">@Model.TotalInvoices <span class="fs-6 text-muted">(@Model.PaidInvoices Paid)</span></div></div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="card kpi-card h-100"><div class="card-body"><div class="text-muted small">Total Amount Paid</div><div class="fs-4 fw-bold text-success">@AppConstants.DefaultCurrencySymbol@Model.TotalPaid.ToString("N2")</div></div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="card kpi-card h-100"><div class="card-body"><div class="text-muted small">Outstanding Balance</div><div class="fs-4 fw-bold text-warning">@AppConstants.DefaultCurrencySymbol@Model.OutstandingBalance.ToString("N2")</div></div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="card kpi-card h-100"><div class="card-body"><div class="text-muted small">Overdue Amount</div><div class="fs-4 fw-bold text-danger">@AppConstants.DefaultCurrencySymbol@Model.OverdueAmount.ToString("N2")</div></div></div></div>
+</div>
+
+<div class="card border-0 mb-4">
     <div class="card-header fw-semibold">My Invoices &amp; Due Dates</div>
     <div class="card-body table-responsive">
         <table class="table table-hover js-datatable mb-0">
@@ -21,19 +26,37 @@
             @foreach (var inv in Model.Invoices)
             {
                 <tr>
-                    <td><a asp-controller="@RouteNames.Invoices" asp-action="Details" asp-route-id="@inv.Id">@inv.InvoiceNumber</a></td>
+                    <td class="fw-semibold"><a asp-controller="@RouteNames.Invoices" asp-action="Details" asp-route-id="@inv.Id" class="text-decoration-none">@inv.InvoiceNumber</a></td>
                     <td>@inv.IssueDate.ToString("yyyy-MM-dd")</td>
                     <td>@inv.DueDate.ToString("yyyy-MM-dd")</td>
-                    <td><span class="badge bg-secondary">@inv.Status</span></td>
+                    <td><partial name="_StatusBadge" model="inv.Status" /></td>
                     <td class="text-end">@AppConstants.DefaultCurrencySymbol@inv.GrandTotal.ToString("N2")</td>
                     <td class="text-end fw-bold">@AppConstants.DefaultCurrencySymbol@inv.BalanceDue.ToString("N2")</td>
                     <td class="text-end">
                         <a asp-controller="@RouteNames.Invoices" asp-action="Details" asp-route-id="@inv.Id" class="btn btn-sm btn-outline-primary">View / Print</a>
-                        @if (Model.OnlinePaymentEnabled && inv.BalanceDue > 0)
-                        {
-                            <a asp-controller="@RouteNames.Invoices" asp-action="Details" asp-route-id="@inv.Id" class="btn btn-sm btn-success ms-1">Pay Online</a>
-                        }
                     </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card border-0">
+    <div class="card-header fw-semibold">My Payment History</div>
+    <div class="card-body table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Payment #</th><th>Date</th><th>Method</th><th>Reference</th><th>Status</th><th class="text-end">Amount</th></tr></thead>
+            <tbody>
+            @foreach (var p in Model.Payments)
+            {
+                <tr>
+                    <td class="fw-semibold">@p.PaymentNumber</td>
+                    <td>@p.PaymentDate.ToString("yyyy-MM-dd")</td>
+                    <td>@p.PaymentMethod</td>
+                    <td>@(p.ReferenceNumber ?? "-")</td>
+                    <td><span class="badge bg-secondary">@p.Status</span></td>
+                    <td class="text-end fw-semibold text-success">@AppConstants.DefaultCurrencySymbol@p.Amount.ToString("N2")</td>
                 </tr>
             }
             </tbody>

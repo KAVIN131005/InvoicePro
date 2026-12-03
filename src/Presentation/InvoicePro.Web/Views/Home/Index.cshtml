@@ -245,14 +245,14 @@
             new Chart(statusCtx, {
                 type: "doughnut",
                 data: {
-                    labels: ["Collected", "Outstanding"],
+                    labels: ["Paid", "Pending", "Overdue", "Partial", "Draft"],
                     datasets: [{
-                        data: [@Model.TotalCollected, @Model.TotalOutstanding],
-                        backgroundColor: ["#16A36A", "#F59E0B"],
+                        data: [@Model.PaidInvoices, @Model.PendingInvoices, @Model.OverdueInvoices, @Model.PartialInvoices, @Model.DraftInvoices],
+                        backgroundColor: ["#10B981", "#3B82F6", "#EF4444", "#F59E0B", "#94A3B8"],
                         borderWidth: 0
                     }]
                 },
-                options: { responsive: true, cutout: "68%", plugins: { legend: { position: "bottom" } } }
+                options: { responsive: true, cutout: "66%", plugins: { legend: { position: "bottom" } } }
             });
         }
     </script>

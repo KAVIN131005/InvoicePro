@@ -67,4 +67,5 @@ public sealed record PaymentDto(
     string? ReferenceNumber,
     string? Notes,
     string? InvoiceNumber = null,
-    string? CustomerName = null);
+    string? CustomerName = null,
+    PaymentStatus Status = PaymentStatus.Completed);

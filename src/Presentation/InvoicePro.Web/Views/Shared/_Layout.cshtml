@@ -80,15 +80,7 @@
                     </div>
 
                     <div class="d-flex align-items-center gap-2">
-                        <div class="dropdown">
-                            <button class="btn btn-icon position-relative" type="button" data-bs-toggle="dropdown" aria-label="Notifications" title="Notifications">
-                                <i class="bi bi-bell"></i>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end p-2" style="min-width: 260px;">
-                                <li class="dropdown-header fw-semibold">Notifications</li>
-                                <li><span class="dropdown-item-text small text-muted">All invoicing &amp; payment systems operational.</span></li>
-                            </ul>
-                        </div>
+                        @await Component.InvokeAsync("Notifications")
 
                         <button type="button" id="themeToggleBtn" class="btn btn-icon" title="Toggle Light / Dark Theme" aria-label="Toggle theme">
                             <i id="themeToggleIcon" class="bi bi-moon-stars-fill"></i>

@@ -21,7 +21,7 @@ public sealed class InvoicesController(
     {
         ViewBag.SearchTerm = q;
         ViewBag.Status = status;
-        var result = await invoiceService.GetPagedAsync(q, status, null, page, AppConstants.DefaultPageSize, cancellationToken);
+        var result = await invoiceService.GetPagedAsync(q, status, null, page, AppConstants.MaxPageSize, cancellationToken);
         return View(result);
     }
 

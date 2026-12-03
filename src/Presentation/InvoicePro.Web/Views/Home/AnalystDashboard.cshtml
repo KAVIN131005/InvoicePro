@@ -1,0 +1,137 @@
+@using System.Text.Json
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Financial Analytics";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Analyst Financial Dashboard</h2>
+        <p class="text-muted small mb-0">Collections, GST breakdown, ageing &amp; transaction analytics</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="@RouteNames.Reports" asp-action="Ageing" class="btn btn-outline-primary">
+            <i class="bi bi-clock-history me-1"></i>Ageing Analysis
+        </a>
+        <a asp-controller="@RouteNames.Reports" asp-action="ExportLedgerCsv" class="btn btn-primary">
+            <i class="bi bi-download me-1"></i>@UiText.NavExportCsv
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100"><div class="card-body d-flex justify-content-between align-items-start">
+            <div><div class="text-muted small fw-medium mb-1">Total Revenue</div><div class="fs-4 fw-bold">@AppConstants.DefaultCurrencySymbol@Model.TotalRevenue.ToString("N2")</div></div>
+            <span class="kpi-icon kpi-icon-indigo"><i class="bi bi-currency-rupee"></i></span>
+        </div></div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100"><div class="card-body d-flex justify-content-between align-items-start">
+            <div><div class="text-muted small fw-medium mb-1">Amount Collected</div><div class="fs-4 fw-bold text-success">@AppConstants.DefaultCurrencySymbol@Model.TotalCollected.ToString("N2")</div></div>
+            <span class="kpi-icon kpi-icon-success"><i class="bi bi-cash-coin"></i></span>
+        </div></div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100"><div class="card-body d-flex justify-content-between align-items-start">
+            <div><div class="text-muted small fw-medium mb-1">Outstanding Amount</div><div class="fs-4 fw-bold text-warning">@AppConstants.DefaultCurrencySymbol@Model.TotalOutstanding.ToString("N2")</div></div>
+            <span class="kpi-icon kpi-icon-warning"><i class="bi bi-hourglass-split"></i></span>
+        </div></div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100"><div class="card-body d-flex justify-content-between align-items-start">
+            <div><div class="text-muted small fw-medium mb-1">Overdue Amount</div><div class="fs-4 fw-bold text-danger">@AppConstants.DefaultCurrencySymbol@Model.TotalOverdueAmount.ToString("N2")</div></div>
+            <span class="kpi-icon kpi-icon-danger"><i class="bi bi-exclamation-triangle"></i></span>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">Monthly Revenue &amp; Collection Trends</div>
+            <div class="card-body"><canvas id="analystCashflowChart" height="115"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">GST Tax Summary</div>
+            <div class="card-body d-flex flex-column justify-content-center gap-3">
+                <div class="d-flex justify-content-between border-bottom pb-2"><span class="text-muted">Total CGST</span><strong>@AppConstants.DefaultCurrencySymbol@Model.TotalCgst.ToString("N2")</strong></div>
+                <div class="d-flex justify-content-between border-bottom pb-2"><span class="text-muted">Total SGST</span><strong>@AppConstants.DefaultCurrencySymbol@Model.TotalSgst.ToString("N2")</strong></div>
+                <div class="d-flex justify-content-between border-bottom pb-2"><span class="text-muted">Total IGST</span><strong>@AppConstants.DefaultCurrencySymbol@Model.TotalIgst.ToString("N2")</strong></div>
+                <div class="d-flex justify-content-between pt-1"><span class="fw-semibold">Total GST Collected/Billed</span><strong class="text-primary">@AppConstants.DefaultCurrencySymbol@((Model.TotalCgst + Model.TotalSgst + Model.TotalIgst).ToString("N2"))</strong></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Recent Transactions</span>
+                <a asp-controller="@RouteNames.Payments" asp-action="Index" class="btn btn-sm btn-outline-primary">Record Payment</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Payment #</th><th>Invoice #</th><th>Customer</th><th>Method</th><th>Status</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>
+                    @foreach (var p in Model.RecentPayments)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@p.PaymentNumber</td>
+                            <td><a asp-controller="@RouteNames.Invoices" asp-action="Details" asp-route-id="@p.InvoiceId" class="text-decoration-none">@(p.InvoiceNumber ?? "-")</a></td>
+                            <td>@(p.CustomerName ?? "-")</td>
+                            <td>@p.PaymentMethod</td>
+                            <td><span class="badge bg-secondary">@p.Status</span></td>
+                            <td class="text-end fw-semibold text-success">@AppConstants.DefaultCurrencySymbol@p.Amount.ToString("N2")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Overdue &amp; Pending Invoices</span>
+                <a asp-controller="@RouteNames.Invoices" asp-action="Index" class="small text-decoration-none">All Invoices</a>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    @foreach (var ov in Model.OverdueSummary)
+                    {
+                        <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-4 py-3">
+                            <div>
+                                <div class="fw-semibold">@ov.InvoiceNumber — @ov.CustomerName</div>
+                                <div class="small text-danger">Due @ov.DueDate.ToString("yyyy-MM-dd")</div>
+                            </div>
+                            <span class="fw-bold text-danger">@AppConstants.DefaultCurrencySymbol@ov.BalanceDue.ToString("N2")</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const ctx = document.getElementById("analystCashflowChart");
+        if (ctx && window.Chart) {
+            new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(Model.MonthlyLabels)),
+                    datasets: [
+                        { label: "Invoiced", data: @Html.Raw(JsonSerializer.Serialize(Model.MonthlyRevenue)), borderColor: "#2563EB", backgroundColor: "rgba(37,99,235,0.14)", fill: true, tension: 0.4 },
+                        { label: "Collected", data: @Html.Raw(JsonSerializer.Serialize(Model.MonthlyCollected)), borderColor: "#10B981", backgroundColor: "rgba(16,185,129,0.14)", fill: true, tension: 0.4 }
+                    ]
+                },
+                options: { responsive: true, scales: { y: { beginAtZero: true } } }
+            });
+        }
+    </script>
+}

@@ -78,9 +78,12 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-if (args.Contains("--seed"))
+if (app.Environment.IsDevelopment() || args.Contains("--seed"))
 {
     await DbSeeder.SeedAsync(app.Services);
+}
+if (args.Contains("--seed"))
+{
     return;
 }
 

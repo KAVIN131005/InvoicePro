@@ -27,7 +27,6 @@ public sealed class HomeController(
         var payments = await paymentService.GetRecentAsync(200, cancellationToken);
         var overdue = await invoiceService.GetOverdueAsync(cancellationToken);
 
-        // Build continuous 6-month cashflow series (Invoiced vs Collected)
         var now = DateTime.UtcNow;
         var startMonth = new DateTime(now.Year, now.Month, 1).AddMonths(-5);
         var labels = new List<string>(6);
@@ -39,14 +38,15 @@ public sealed class HomeController(
             var month = startMonth.AddMonths(i);
             labels.Add(month.ToString("MMM yyyy", CultureInfo.InvariantCulture));
             monthlyRevenue.Add(invoices.Items
-                .Where(inv => inv.IssueDate.Year == month.Year && inv.IssueDate.Month == month.Month)
+                .Where(inv => inv.IssueDate.Year == month.Year && inv.IssueDate.Month == month.Month && inv.Status != InvoiceStatus.Cancelled)
                 .Sum(inv => inv.GrandTotal));
             monthlyCollected.Add(payments
-                .Where(p => p.PaymentDate.Year == month.Year && p.PaymentDate.Month == month.Month)
+                .Where(p => p.Status == PaymentStatus.Completed && p.PaymentDate.Year == month.Year && p.PaymentDate.Month == month.Month)
                 .Sum(p => p.Amount));
         }
 
         var topCustomers = invoices.Items
+            .Where(i => i.Status != InvoiceStatus.Cancelled)
             .GroupBy(i => i.CustomerName)
             .Select(g => new DashboardTopCustomerItem
             {
@@ -64,17 +64,29 @@ public sealed class HomeController(
             TotalProducts = products.TotalCount,
             OpenInvoices = invoices.Items.Count(i => i.BalanceDue > 0),
             PaidInvoices = invoices.Items.Count(i => i.Status == InvoiceStatus.Paid),
-            OverdueInvoices = overdue.Count,
-            TotalRevenue = invoices.Items.Sum(i => i.GrandTotal),
+            PendingInvoices = invoices.Items.Count(i => i.Status == InvoiceStatus.Issued),
+            PartialInvoices = invoices.Items.Count(i => i.Status == InvoiceStatus.PartiallyPaid),
+            DraftInvoices = invoices.Items.Count(i => i.Status == InvoiceStatus.Draft),
+            CancelledInvoices = invoices.Items.Count(i => i.Status == InvoiceStatus.Cancelled),
+            OverdueInvoices = invoices.Items.Count(i => i.Status == InvoiceStatus.Overdue),
+            TotalRevenue = invoices.Items.Where(i => i.Status != InvoiceStatus.Cancelled).Sum(i => i.GrandTotal),
             TotalCollected = invoices.Items.Sum(i => i.AmountPaid),
             TotalOutstanding = invoices.Items.Sum(i => i.BalanceDue),
+            TotalOverdueAmount = overdue.Sum(i => i.BalanceDue),
+            TotalCgst = invoices.Items.Sum(i => i.TotalCgst),
+            TotalSgst = invoices.Items.Sum(i => i.TotalSgst),
+            TotalIgst = invoices.Items.Sum(i => i.TotalIgst),
             MonthlyLabels = labels,
             MonthlyRevenue = monthlyRevenue,
             MonthlyCollected = monthlyCollected,
             RecentInvoices = invoices.Items.Take(6).ToList(),
+            RecentPayments = payments.Take(6).ToList(),
             TopCustomers = topCustomers,
             OverdueSummary = overdue.Take(5).ToList()
         };
+
+        if (User.IsInRole(RoleNames.Accountant))
+            return View("AnalystDashboard", vm);
 
         return View(vm);
     }

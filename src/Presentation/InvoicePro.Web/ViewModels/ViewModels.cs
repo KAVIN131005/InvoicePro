@@ -101,11 +101,16 @@ public sealed class ReportsViewModel
 public sealed class CustomerPortalViewModel
 {
     public CustomerDto? Customer { get; set; }
+    public int TotalInvoices { get; set; }
+    public int PaidInvoices { get; set; }
+    public int PendingInvoices { get; set; }
     public decimal TotalBilled { get; set; }
     public decimal TotalPaid { get; set; }
     public decimal OutstandingBalance { get; set; }
+    public decimal OverdueAmount { get; set; }
     public bool OnlinePaymentEnabled { get; set; } = true;
     public IReadOnlyList<InvoiceDto> Invoices { get; set; } = [];
+    public IReadOnlyList<PaymentDto> Payments { get; set; } = [];
 }
 
 public sealed class CustomerFormViewModel : IValidatableObject
@@ -270,14 +275,23 @@ public sealed class DashboardViewModel
     public int TotalProducts { get; set; }
     public int OpenInvoices { get; set; }
     public int PaidInvoices { get; set; }
+    public int PendingInvoices { get; set; }
+    public int PartialInvoices { get; set; }
+    public int DraftInvoices { get; set; }
+    public int CancelledInvoices { get; set; }
     public int OverdueInvoices { get; set; }
     public decimal TotalRevenue { get; set; }
     public decimal TotalCollected { get; set; }
     public decimal TotalOutstanding { get; set; }
+    public decimal TotalOverdueAmount { get; set; }
+    public decimal TotalCgst { get; set; }
+    public decimal TotalSgst { get; set; }
+    public decimal TotalIgst { get; set; }
     public IReadOnlyList<string> MonthlyLabels { get; set; } = [];
     public IReadOnlyList<decimal> MonthlyRevenue { get; set; } = [];
     public IReadOnlyList<decimal> MonthlyCollected { get; set; } = [];
     public IReadOnlyList<InvoiceDto> RecentInvoices { get; set; } = [];
+    public IReadOnlyList<PaymentDto> RecentPayments { get; set; } = [];
     public IReadOnlyList<DashboardTopCustomerItem> TopCustomers { get; set; } = [];
     public IReadOnlyList<InvoiceDto> OverdueSummary { get; set; } = [];
 }

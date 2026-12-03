@@ -1,0 +1,34 @@
+@model IReadOnlyList<InvoicePro.Domain.Entities.Notification>
+
+<div class="dropdown">
+    <button class="btn btn-icon position-relative" type="button" data-bs-toggle="dropdown" aria-label="Notifications" title="Notifications">
+        <i class="bi bi-bell"></i>
+        @if (Model.Count > 0)
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                @Model.Count
+            </span>
+        }
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end p-2" style="min-width: 310px; max-height: 360px; overflow-y: auto;">
+        <li class="dropdown-header fw-semibold d-flex justify-content-between align-items-center">
+            <span>Notifications</span>
+            <span class="badge bg-primary-subtle text-primary">@Model.Count</span>
+        </li>
+        @if (Model.Count == 0)
+        {
+            <li><span class="dropdown-item-text small text-muted">No new notifications.</span></li>
+        }
+        else
+        {
+            foreach (var n in Model)
+            {
+                <li><hr class="dropdown-divider my-1" /></li>
+                <li class="px-2 py-1">
+                    <div class="small fw-semibold">@n.Title</div>
+                    <div class="small text-muted">@n.Message</div>
+                </li>
+            }
+        }
+    </ul>
+</div>

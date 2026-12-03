@@ -333,6 +333,68 @@ body {
     --bs-table-color: var(--text-primary);
     --bs-table-border-color: var(--border-color);
     --bs-table-hover-bg: var(--bg-hover);
+    --bs-table-hover-color: var(--text-primary);
+}
+
+.table-hover > tbody > tr:hover > * {
+    color: var(--text-primary) !important;
+    background-color: var(--bg-hover) !important;
+}
+
+/* Select2 Light & Dark Theme Support */
+.select2-container--default .select2-selection--single {
+    background-color: var(--bg-surface) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    border-radius: 0.375rem;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: var(--text-primary) !important;
+}
+
+.select2-dropdown {
+    background-color: var(--bg-surface) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.select2-search--dropdown .select2-search__field {
+    background-color: var(--bg-app) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.select2-results__option {
+    color: var(--text-primary) !important;
+    background-color: var(--bg-surface) !important;
+}
+
+.select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+    background-color: var(--accent-primary) !important;
+    color: #FFFFFF !important;
+}
+
+/* DataTables Pagination & Controls in Dark Mode */
+[data-theme="dark"] .page-link {
+    background-color: var(--bg-surface);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .page-item.disabled .page-link {
+    background-color: var(--bg-app);
+    border-color: var(--border-color);
+    color: var(--text-muted);
+}
+
+[data-theme="dark"] .page-item.active .page-link {
+    background-color: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: #FFFFFF;
 }
 
 [data-theme="dark"] .form-control,

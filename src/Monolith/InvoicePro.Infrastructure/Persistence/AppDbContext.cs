@@ -17,6 +17,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<InvoiceLine> InvoiceLines => Set<InvoiceLine>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<InvoiceAuditLog> InvoiceAuditLogs => Set<InvoiceAuditLog>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<RecurringInvoice> RecurringInvoices => Set<RecurringInvoice>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -147,6 +149,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             e.Property(x => x.NewStatus).HasMaxLength(30).IsRequired();
             e.Property(x => x.GrandTotal).HasPrecision(18, 2);
             e.Property(x => x.BalanceDue).HasPrecision(18, 2);
+        });
+
+        builder.Entity<Notification>(e =>
+        {
+            e.Property(x => x.TargetRole).HasMaxLength(50).IsRequired();
+            e.Property(x => x.Title).HasMaxLength(150).IsRequired();
+            e.Property(x => x.Message).HasMaxLength(500).IsRequired();
+            e.Property(x => x.Severity).HasMaxLength(20).IsRequired();
+        });
+
+        builder.Entity<RecurringInvoice>(e =>
+        {
+            e.Property(x => x.TemplateName).HasMaxLength(150).IsRequired();
+            e.Property(x => x.Frequency).HasMaxLength(30).IsRequired();
+            e.Property(x => x.EstimatedAmount).HasPrecision(18, 2);
+            e.HasOne(x => x.Customer).WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // Keyless DTOs for SQL View and Stored Procedure mapping

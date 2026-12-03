@@ -17,7 +17,7 @@ public sealed class ProductsController(
     public async Task<IActionResult> Index(string? q, int page = 1, CancellationToken cancellationToken = default)
     {
         ViewBag.SearchTerm = q;
-        var result = await productService.GetPagedAsync(q, false, page, AppConstants.DefaultPageSize, cancellationToken);
+        var result = await productService.GetPagedAsync(q, false, page, AppConstants.MaxPageSize, cancellationToken);
         return View(result);
     }
 

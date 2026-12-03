@@ -15,7 +15,7 @@ public sealed class CustomersController(ICustomerService customerService) : Cont
     public async Task<IActionResult> Index(string? q, int page = 1, CancellationToken cancellationToken = default)
     {
         ViewBag.SearchTerm = q;
-        var result = await customerService.GetPagedAsync(q, page, AppConstants.DefaultPageSize, cancellationToken);
+        var result = await customerService.GetPagedAsync(q, page, AppConstants.MaxPageSize, cancellationToken);
         return View(result);
     }
 

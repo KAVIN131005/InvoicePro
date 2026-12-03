@@ -86,5 +86,5 @@ public sealed class PaymentService(
     }
 
     private static PaymentDto MapToDto(Payment p) =>
-        new(p.Id, p.PaymentNumber, p.InvoiceId, p.PaymentDate, p.Amount, p.PaymentMethod, p.ReferenceNumber, p.Notes, p.Invoice?.InvoiceNumber, p.Invoice?.Customer?.Name);
+        new(p.Id, p.PaymentNumber, p.InvoiceId, p.PaymentDate, p.Amount, p.PaymentMethod, p.ReferenceNumber, p.Notes, p.Invoice?.InvoiceNumber, p.Invoice?.Customer?.Name, p.Status);
 }
